@@ -7,46 +7,60 @@ Utilidades en **TypeScript** para generar datos de banda magnética (Track 1 y T
 
 ## Instalación / Uso
 
-Copia el archivo `src/magneticStripe.ts` a tu proyecto o impórtalo directamente.
+Copia el archivo `src/magneticStripe.ts` a tu proyecto.
 
 ```ts
-import { generateMagneticStripe, generateTrack1, generateTrack2, calculateLRC } from "./src/magneticStripe";
+import { generateMagneticStripe, generateTrack1, generateTrack2, calculateLRC } from "./magneticStripe";
+```
 
-// Ejemplo rápido
+## Las 3 funciones principales
+
+### 1. `generateMagneticStripe` (recomendada)
+Genera **Track 1 + Track 2** de una sola vez.
+
+```ts
 const result = generateMagneticStripe("4111111111111111", "12/28", {
   name: "ORELLANA/GERSON",
   serviceCode: "101",
   cvv: "123",
-  includeLRC: false   // la mayoría de escritores MSR agregan el LRC automáticamente
+  includeLRC: false
 });
 
-console.log(result.track1);
-// %B4111111111111111^ORELLANA/GERSON^2812101123?
-
-console.log(result.track2);
-// ;4111111111111111=2812101123?
+console.log(result.track1); // %B4111111111111111^ORELLANA/GERSON^2812101123?
+console.log(result.track2); // ;4111111111111111=2812101123?
 ```
 
-## Funciones disponibles
+### 2. `generateTrack2`
+Solo genera Track 2 (el más usado).
 
-| Función | Descripción |
-|---------|-------------|
-| `generateTrack1` | Genera Track 1 (alfanumérico) |
-| `generateTrack2` | Genera Track 2 (numérico) |
-| `generateMagneticStripe` | Genera ambos tracks |
-| `calculateLRC` | Calcula el Longitudinal Redundancy Check |
+```ts
+const track2 = generateTrack2("4111111111111111", "12/28", "101", "123");
+```
+
+### 3. `generateTrack1`
+Solo genera Track 1 (alfanumérico).
+
+```ts
+const track1 = generateTrack1("4111111111111111", "12/28", "ORELLANA/GERSON", "101", "123");
+```
+
+## Ejemplo de integración
+
+Mira el archivo: [`examples/bicho-card-integration.ts`](./examples/bicho-card-integration.ts)
 
 ## Service Codes comunes
 
-- `101` → Internacional, normal (recomendado para pruebas)
-- `201` → Internacional + chip
-- `121` → Nacional
+| Código | Significado                    |
+|--------|--------------------------------|
+| `101`  | Internacional, normal          |
+| `201`  | Internacional + chip           |
+| `121`  | Nacional                       |
 
 ## Notas
 
 - Track 1 máximo: **79** caracteres
 - Track 2 máximo: **40** caracteres
-- El LRC normalmente lo calcula el hardware del escritor MSR. Solo actívalo si lo necesitas explícitamente.
+- El LRC normalmente lo calcula el hardware del escritor MSR.
 
 ---
 
